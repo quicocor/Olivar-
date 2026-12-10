@@ -4,7 +4,7 @@
 
 > *A 3D incremental game about the olive harvest in Andalusia. Plain JavaScript + Three.js, no build step, runs in the browser.*
 
-▶ **[Jugar en el navegador](https://USUARIO.github.io/olivar/)**
+▶ **[Jugar en el navegador](https://quicocor.github.io/olivar/)**
 
 <!-- Captura o GIF del juego: guárdalo en docs/ y enlázalo aquí, por ejemplo:
 ![Olivar: la campaña](docs/captura.png) -->
