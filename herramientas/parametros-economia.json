@@ -1,0 +1,103 @@
+{
+ "manoCD": 0.5,
+ "guantesK": 0.88,
+ "jornKg": 0.3,
+ "jornScale": 0.75,
+ "sweeperOl": 0.6,
+ "colPie": [
+  5,
+  0.04
+ ],
+ "colRas": [
+  2.5,
+  0.02
+ ],
+ "colAsp": [
+  0.8,
+  0.004
+ ],
+ "tools": {
+  "rastrillo": [
+   15,
+   0
+  ],
+  "vara": [
+   50,
+   0
+  ],
+  "peine": [
+   2500,
+   1500
+  ],
+  "aspiradora": [
+   8000,
+   5000
+  ]
+ },
+ "zones": {
+  "ladera": [
+   2,
+   300,
+   50,
+   55
+  ],
+  "vega": [
+   4,
+   6000,
+   78,
+   55
+  ],
+  "cerro": [
+   6,
+   90000,
+   35,
+   55
+  ],
+  "llanos": [
+   14,
+   2000000,
+   110,
+   60
+  ]
+ },
+ "var": {
+  "cerro": {
+   "gold": 0.01
+  }
+ },
+ "lv": {
+  "guantes": [
+   10,
+   2.2,
+   3
+  ],
+  "jornalero": [
+   150,
+   1.45,
+   40
+  ],
+  "barredora": [
+   6000,
+   1.7,
+   6
+  ],
+  "cosechadora": [
+   250000,
+   1.9,
+   4
+  ]
+ },
+ "ups": {
+  "coop": 1000,
+  "almazara": 150000,
+  "dop": 1200000,
+  "capataz": 25000,
+  "migas": 4000,
+  "remolque": 8000,
+  "z_lince": 200000,
+  "z_senda": 100000,
+  "z_barre": 1000000,
+  "z_lluvia": 1500000,
+  "vibrador": 12000
+ }
+}

@@ -1,0 +1,42 @@
+/* Olivar: la campaña · base: variables, página, botones, controles táctiles
+   Paleta: ocre de tierra, verde olivo, morado de aceituna, teja y oro de aceite. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9ecd9,#11140d);--panel:light-dark(#ffffff,#1c2116);--ink:light-dark(#22261a,#eef0e2);
+--mute:light-dark(#5b6250,#a9b098);--olive:light-dark(#4f5e2a,#a9bd72);--line:light-dark(#d6dbc2,#313a27);
+--f-tit:'Fraunces',Georgia,serif;--f-txt:'Alegreya Sans',system-ui,sans-serif;--f-mano:'Caveat',cursive;
+--gold:light-dark(#9a6f05,#e8b93f);--btn:#e2ab25}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-txt);overflow-x:clip;display:flex;flex-direction:column}
+.top{background:#3d4821;color:#f5f2df;padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;justify-content:space-between}
+h1{font:26px/1.05 var(--f-tit);margin:0}
+h1 small{display:block;font:400 13px var(--f-txt);opacity:.8;margin-top:3px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
+.stat b{display:block;font:20px/1.2 var(--f-tit);white-space:nowrap}.stat span{font-size:13px;opacity:.8}
+.app{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+.view{position:relative;overflow:hidden;background:linear-gradient(#f3d9a6,#d9e4dc 60%);min-height:max(440px,100vh);touch-action:none;user-select:none;-webkit-user-select:none}
+.view canvas:not(#mini){position:absolute;inset:0;width:100%!important;height:100%!important;display:block;outline:none}
+.panel{background:var(--panel);border-left:1px solid var(--line);padding:16px 18px 24px;overflow-y:auto;max-height:calc(100vh - 64px)}
+.lab{position:absolute;z-index:1;transform:translate(-50%,-100%);background:var(--panel);color:var(--ink);border:2px solid var(--btn);border-radius:10px;padding:4px 10px;font:700 13px/1.3 var(--f-txt);text-align:center;pointer-events:none;white-space:nowrap;box-shadow:0 3px 10px #0003}
+.lab b{display:block;font:15px var(--f-tit)}.lab.base{border-color:#3d4821}
+.pop{position:absolute;z-index:8;pointer-events:none;font:20px var(--f-tit);color:#fff;text-shadow:0 1px 3px #000c;animation:up 1s ease-out forwards;white-space:nowrap;transform:translate(-50%,0)}
+@keyframes up{to{transform:translate(-50%,-56px);opacity:0}}
+kbd{font:700 13px var(--f-txt);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;background:color-mix(in srgb,var(--olive) 8%,transparent)}
+.touch{position:absolute;inset:0;pointer-events:none;display:none}
+.touch.on{display:block}
+.joy{position:absolute;left:18px;bottom:70px;width:130px;height:130px;border-radius:50%;background:#ffffff30;border:2px solid #ffffff70;pointer-events:auto;touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fffc}
+.tbtns{position:absolute;right:14px;bottom:70px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+.tbtns button{width:76px;height:56px;border-radius:14px;border:0;font:800 14px var(--f-txt);background:#fffd;color:#22261a}
+.tbtns button.main{height:76px;background:var(--btn)}
+.btn{min-height:44px;padding:10px 16px;border:0;border-radius:10px;background:var(--btn);color:#1d1606;font:800 15px var(--f-txt);cursor:pointer}
+.btn:hover:not(:disabled){filter:brightness(1.07)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);font-weight:700}
+:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+h2{font:21px/1.2 var(--f-tit);margin:20px 0 10px}
+@media(prefers-reduced-motion:reduce){.pop{animation:none;opacity:0}}
+
+/* viñeta suave sobre la escena (debajo del HUD) */
+.view .vineta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,rgba(40,28,10,0) 55%,rgba(40,28,10,.26) 100%)}

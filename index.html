@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olivar: la campaña</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/cuaderno.css">
+<link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+<div class="app">
+  <section class="view" id="view">
+    <div id="labels"></div>
+    <div class="hud">
+      <div class="money" id="money"><span class="ml">Cartera</span><b id="sEur">0,00 €</b><span class="mr" id="crewSeg" hidden><span id="sRate">+0 €/s</span> · cuadrilla <span id="sPs">0 kg/s</span></span></div>
+      <div class="buff" id="buff" hidden><b id="buffT"></b><span id="buffD"></span></div>
+      <div class="chip" id="dbg" hidden><b>×10</b><span>modo pruebas</span></div>
+      <div class="quest" id="quest"><span class="qwho" id="qWho">Encargo del abuelo</span><b id="qTxt"></b><div class="qbar"><i id="qBar"></i></div><span class="qp" id="qP"></span></div>
+    </div>
+    <div class="sueno" id="sueno" aria-hidden="true"></div>
+    <div class="duerme" id="duerme" hidden><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><h2 id="dT">Buenas noches</h2><p id="dX"></p><span id="dJ"></span></div></div>
+    <div class="clock" id="clock" data-f="amanecer"><svg viewBox="-12 -12 24 24" aria-hidden="true"><g id="cSun"><path d="M-11 0A11 11 0 0 1 11 0Z" fill="#8fc3e6"/><path d="M-11 0A11 11 0 0 0 11 0Z" fill="#1d2747"/><circle cx="0" cy="-6.3" r="3.3" fill="#f3c64a"/><circle cx="0" cy="6.3" r="2.7" fill="#eee8d0"/><circle cx="1.2" cy="5.6" r="2.2" fill="#1d2747"/></g><circle r="11" fill="none" stroke="#f5f2df" stroke-width="1.5"/><path d="M0 -12.6v3.2" stroke="#e2ab25" stroke-width="2.2" stroke-linecap="round"/></svg><span><b id="cH">06:00</b><span id="cD">Jornada 1 · amanecer</span></span></div>
+    <div class="zonetag" id="zoneTag"><b id="zName"></b><span id="zVar"></span></div>
+    <div class="capbox" id="capbox"><div class="cbh"><span id="capLbl">Capazo</span><b id="sCap">0 / 20 kg</b></div><div class="cbar"><i id="capBar"></i></div><span id="sQ">capazo vacío</span></div>
+    <div class="tobas" id="toBas" hidden><i id="toBasA"></i><span id="toBasT">Báscula</span></div>
+    <button class="pbtn" id="pauseBtn" aria-label="Pausa y opciones"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <canvas id="mini" width="280" height="280"></canvas>
+    <div class="prompt" id="prompt" hidden></div>
+    <div class="bar" id="bar"></div>
+    <div class="touch" id="touch">
+      <div class="joy" id="joy"><i id="knob"></i></div>
+      <div class="tbtns"><button id="tShop" hidden>Tienda</button><button id="tTr" hidden>Tractor</button><button id="tCam">Cámara</button><button id="tJump">Saltar</button><button class="main" id="tHit">Usar</button></div>
+    </div>
+    <div class="shop" id="shop" hidden><div class="shopbox" role="dialog" aria-label="Ultramarinos Paco">
+      <div class="awning" aria-hidden="true"></div>
+      <div class="shophead"><div class="sign"><b>Ultramarinos Paco</b><span>Aperos, maquinaria y fincas · desde 1952</span></div><button class="btn ghost shopx" id="shopX">Cerrar · Esc</button></div>
+      <div class="paco"><svg class="pacoface" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 64c2-9 10-12 22-12s20 3 22 12z" fill="#f4f0e6"/><path d="M24 52l8 6 8-6" fill="none" stroke="#b9583a" stroke-width="2"/><circle cx="32" cy="35" r="19" fill="#e0b48a"/><path d="M13 29c1-14 37-14 38 0z" fill="#3d4821"/><path d="M10 29h44c0 3-3 4-7 4H15c-3 0-5-2-5-4z" fill="#2c3618"/><circle cx="25" cy="36" r="2.2" fill="#2a1f14"/><circle cx="39" cy="36" r="2.2" fill="#2a1f14"/><circle cx="20" cy="43" r="3" fill="#e5917a" opacity=".55"/><circle cx="44" cy="43" r="3" fill="#e5917a" opacity=".55"/><ellipse cx="32" cy="41" rx="3" ry="4" fill="#cf9871"/><path d="M21 46c4-4 8-4 11-1 3-3 7-3 11 1-4 3-8 2-11 0-3 2-7 3-11 0z" fill="#7d7a74"/><path d="M27 51q5 3 10 0" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><p class="bubble" id="paco">¡Buenas! ¿Qué se le ofrece?</p></div>
+      <div class="shopbody">
+      <p class="where" id="where"></p>
+      <div class="tabs" id="tabs"><button data-tab="lvs" class="on">Herramientas</button><button data-tab="equipo">Equipo</button><button data-tab="mach">Maquinaria</button><button data-tab="ups">Mejoras</button><button data-tab="zones">Terreno</button></div>
+      <div data-pane="lvs"><div id="lvs"></div></div>
+      <div data-pane="equipo" hidden><div id="equipo"></div></div>
+      <div data-pane="mach" hidden><p class="empty" id="noMach">Sigue cosechando: pronto le podré vender su primer tractor.</p><div id="mach"></div></div>
+      <div data-pane="ups" hidden><p class="empty" id="noUps">Siga cosechando, que me llegan cosas nuevas cada semana.</p><div id="ups"></div></div>
+      <div data-pane="zones" hidden><div id="zones"></div></div>
+      </div>
+    </div></div>
+    <div class="shop mill" id="mill" hidden><div class="shopbox" role="dialog" aria-label="Almazara del cortijo">
+      <div class="awning olive" aria-hidden="true"></div>
+      <div class="shophead"><div class="sign"><b>Almazara del cortijo</b><span>Aceite de oliva de la finca · molienda en frío</span></div><button class="btn ghost shopx" id="millX">Cerrar · Esc</button></div>
+      <div class="shopbody">
+        <section class="mcard"><h3>Tolva y molino</h3><div class="mrow"><span>Tolva</span><b id="mTolva"></b></div><div class="mbar"><i id="mTolvaBar"></i></div><p class="mnote" id="mState"></p><p class="mnote" id="mCrew"></p><div class="lots" id="mLots"></div></section>
+        <section class="mcard"><h3>Bodega</h3><div id="mTanks"></div></section>
+        <section class="mcard"><h3>Pedidos</h3><div id="mOrders"></div></section>
+        <section class="mcard"><h3>Mejoras de la almazara</h3><div id="almUps"></div></section>
+      </div>
+    </div></div>
+    <div class="pause" id="pause" hidden><div class="nbwrap">
+      <div class="nbtabs" id="nbTabs"><button data-pg="camp" class="on">Campaña</button><button data-pg="ajustes">Ajustes</button><button data-pg="controles">Controles</button><button data-pg="cuaderno">Diario</button></div>
+      <div class="pbox nb" role="dialog" aria-label="Cuaderno de campo">
+      <svg class="branch" viewBox="0 0 140 70" aria-hidden="true"><path d="M6 60C44 48 80 36 134 10" stroke="#6b5034" stroke-width="2.5" fill="none" stroke-linecap="round"/><g fill="#6c7d45"><ellipse cx="30" cy="46" rx="11" ry="3.6" transform="rotate(-40 30 46)"/><ellipse cx="44" cy="56" rx="11" ry="3.6" transform="rotate(20 44 56)"/><ellipse cx="66" cy="32" rx="12" ry="3.8" transform="rotate(-50 66 32)"/><ellipse cx="80" cy="42" rx="12" ry="3.8" transform="rotate(15 80 42)"/><ellipse cx="104" cy="18" rx="11" ry="3.6" transform="rotate(-45 104 18)"/></g><g fill="#8a9a63"><ellipse cx="56" cy="44" rx="10" ry="3.3" transform="rotate(30 56 44)"/><ellipse cx="94" cy="30" rx="10" ry="3.3" transform="rotate(25 94 30)"/><ellipse cx="120" cy="22" rx="9" ry="3" transform="rotate(20 120 22)"/></g><g fill="#3b2340"><ellipse cx="50" cy="52" rx="4" ry="5"/><ellipse cx="88" cy="38" rx="4" ry="5"/><ellipse cx="74" cy="44" rx="3.6" ry="4.6" fill="#6e7a2c"/></g></svg>
+      <div class="nbhead"><div><span class="nbk">Cuaderno de campo del abuelo</span><h2 id="nbTitle">Campaña</h2><p class="psub" id="nbDay"></p></div><button class="resume" id="pResume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Volver a la finca</button></div>
+      <blockquote class="refran" id="refran"></blockquote>
+      <div data-page="camp"><h3 class="pgt">Cómo va la campaña</h3><dl class="stats" id="pStats"></dl></div>
+      <div data-page="ajustes" hidden><h3 class="pgt">Ajustes</h3>
+        <label class="opt">Sonido<input type="checkbox" id="oSnd"></label>
+        <label class="opt">Volumen<input type="range" id="oVol" min="0" max="100"></label>
+        <label class="opt">Sensibilidad del ratón<input type="range" id="oSens" min="30" max="200"></label>
+        <label class="opt">Invertir eje vertical<input type="checkbox" id="oInv"></label>
+        <label class="opt">Sombras<input type="checkbox" id="oShadow"></label>
+        <label class="opt">Noches más claras<input type="checkbox" id="oNight"></label>
+        <label class="opt">Hierba y viento<input type="checkbox" id="oAmb"></label>
+        <h3 class="pgt cop">Copia de la partida</h3>
+        <p class="cnota">Guárdala en un archivo para no perderla, o para seguir en otro ordenador o navegador.</p>
+        <div class="copia"><button class="nbb" id="cDesc"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Descargar copia</span></button><button class="nbb" id="cCarga"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg><span>Cargar copia</span></button><button class="nbb" id="cTexto"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/></svg><span>Como texto</span></button><input type="file" id="cFile" accept=".json,.txt,application/json" hidden></div>
+        <div class="cpanel" id="cPanel" hidden><textarea id="cArea" spellcheck="false" aria-label="Código de la partida"></textarea><div class="copia"><button class="nbb" id="cCopiar"><span>Copiar</span></button><button class="nbb" id="cPegar"><span>Cargar este código</span></button></div></div>
+        <div class="cmsg" id="cMsg" hidden></div>
+      </div>
+      <div data-page="controles" hidden><h3 class="pgt">Controles</h3><ul class="ctl">
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> moverse por la finca</li><li>Clic o <kbd>E</kbd> usar la herramienta (mantener con las eléctricas)</li>
+        <li>Rueda o <kbd>1</kbd>–<kbd>5</kbd> cambiar de herramienta</li><li><kbd>Mayús</kbd> + rueda acercar o alejar</li><li><kbd>Espacio</kbd> saltar · <kbd>V</kbd> primera o tercera persona</li>
+        <li><kbd>T</kbd> subir o bajar del tractor · <kbd>M</kbd> sonido</li><li><kbd>E</kbd> junto al puesto: tienda de Paco · <kbd>Esc</kbd> este cuaderno</li></ul></div>
+      <div data-page="cuaderno" hidden><h3 class="pgt">Diario de la campaña</h3><ul class="log" id="log"></ul><div class="reset" id="reset"></div></div>
+      <div class="pacts" id="pActs"><button class="nbb" id="pSave"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span>Guardar ahora</span></button><button class="nbb" id="pMenu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Salir al menú</span></button><button class="nbb" id="pHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14M12 17.5h.01"/></svg><span>Cómo se juega</span></button><button class="nbb" id="pFull"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Pantalla completa</span></button></div>
+      </div>
+    </div></div>
+    <div class="intro" id="intro" hidden role="dialog" aria-label="Olivar: la campaña">
+      <div class="menu" id="menu" hidden>
+        <div class="mlogo">
+          <svg class="mrama" viewBox="0 0 160 60" aria-hidden="true"><path d="M4 50C46 44 92 30 156 8" stroke="#8a6a44" stroke-width="2.6" fill="none" stroke-linecap="round"/><g fill="#8fa35a"><ellipse cx="30" cy="40" rx="13" ry="4.2" transform="rotate(-28 30 40)"/><ellipse cx="40" cy="52" rx="12" ry="4" transform="rotate(14 40 52)"/><ellipse cx="68" cy="30" rx="14" ry="4.3" transform="rotate(-34 68 30)"/><ellipse cx="80" cy="42" rx="13" ry="4" transform="rotate(8 80 42)"/><ellipse cx="108" cy="18" rx="13" ry="4" transform="rotate(-40 108 18)"/><ellipse cx="122" cy="28" rx="12" ry="3.8" transform="rotate(2 122 28)"/><ellipse cx="146" cy="10" rx="10" ry="3.4" transform="rotate(-20 146 10)"/></g><g fill="#3b3a1e"><ellipse cx="56" cy="44" rx="5.2" ry="6.6"/><ellipse cx="96" cy="32" rx="4.8" ry="6.2"/></g><ellipse cx="54.6" cy="42" rx="1.4" ry="2" fill="#ffffff55"/></svg>
+          <h1 class="mtit">Olivar</h1>
+          <span class="msub">la campaña</span>
+        </div>
+        <nav class="mbtns" aria-label="Menú principal">
+          <button class="mb p" id="mCont"><b>Continuar</b><span id="mContD"></span></button>
+          <button class="mb" id="mNueva"><b id="mNuevaT">Nueva campaña</b></button>
+          <div class="mconf" id="mConf" hidden><span id="mConfT">Se perderá la campaña en curso.</span><div><button class="mb p" id="mSi"><b>Empezar de cero</b></button><button class="mb" id="mNo"><b>Mejor no</b></button></div></div>
+          <button class="mb" id="mAjus"><b>Opciones</b></button>
+          <button class="mb" id="mAyuda"><b>Cómo se juega</b></button>
+        </nav>
+      </div>
+      <div class="itx" id="iTx" hidden>
+        <span class="ikick" id="iKick">Noviembre · a mediodía</span>
+        <p class="il" id="iL1">El abuelo se ha hecho mayor, y este año la campaña te toca a ti.</p>
+        <p class="il" id="iL2">Sus olivos, un capazo y tus manos. Lo demás, te lo irás ganando.</p>
+        <span class="igo" id="iGo">Haz clic para empezar</span>
+        <span class="ikeys" id="iKeys">WASD para moverte · clic para trabajar · Esc: pausa y controles</span>
+      </div>
+    </div>
+    <div class="fincamp" id="finCamp" hidden role="dialog" aria-label="Fin de la primera campaña"><div>
+      <span class="fck">Fin de la primera campaña</span>
+      <h2>Lo que me enseñó el abuelo</h2>
+      <p id="fcDatos"></p>
+      <button class="btn" id="fcSeguir">Seguir con la campaña</button>
+    </div></div>
+    <div class="help" id="help" hidden><div class="nbwrap hw"><div class="pbox nb" role="dialog" aria-label="Cómo se juega">
+      <svg class="branch" viewBox="0 0 140 70" aria-hidden="true"><path d="M6 60C44 48 80 36 134 10" stroke="#6b5034" stroke-width="2.5" fill="none" stroke-linecap="round"/><g fill="#6c7d45"><ellipse cx="30" cy="46" rx="11" ry="3.6" transform="rotate(-40 30 46)"/><ellipse cx="44" cy="56" rx="11" ry="3.6" transform="rotate(20 44 56)"/><ellipse cx="66" cy="32" rx="12" ry="3.8" transform="rotate(-50 66 32)"/><ellipse cx="80" cy="42" rx="12" ry="3.8" transform="rotate(15 80 42)"/><ellipse cx="104" cy="18" rx="11" ry="3.6" transform="rotate(-45 104 18)"/></g><g fill="#8a9a63"><ellipse cx="56" cy="44" rx="10" ry="3.3" transform="rotate(30 56 44)"/><ellipse cx="94" cy="30" rx="10" ry="3.3" transform="rotate(25 94 30)"/><ellipse cx="120" cy="22" rx="9" ry="3" transform="rotate(20 120 22)"/></g><g fill="#3b2340"><ellipse cx="50" cy="52" rx="4" ry="5"/><ellipse cx="88" cy="38" rx="4" ry="5"/><ellipse cx="74" cy="44" rx="3.6" ry="4.6" fill="#6e7a2c"/></g></svg>
+      <span class="nbk">Cuaderno de campo del abuelo</span>
+      <h2>Cómo se lleva la finca</h2>
+      <p class="hintro">Hijo, la finca es tuya. Te dejo apuntado lo que necesitas saber.</p>
+      <h3 class="pgt">Cómo se trabaja</h3>
+      <ol class="steps">
+        <li><b>Empieza a mano.</b> Ordeña los olivos y recoge lo que cae. Paco te irá vendiendo rastrillo, vara y herramientas eléctricas.</li>
+        <li><b>Vende en la báscula</b> de la cooperativa: sube a la plataforma con el capazo lleno. Abre de 6:00 a 20:00.</li>
+        <li><b>Mejor de vuelo que de suelo.</b> La aceituna del árbol, la manta o el paraguas se paga entera; la que se queda en el suelo pierde calidad y acaba pudriéndose.</li>
+        <li><b>Compra en Ultramarinos Paco.</b> Junto al cortijo, pulsa <kbd>E</kbd> en el puesto para comprar mejoras y abrir nuevas parcelas.</li>
+        <li><b>Sigue los encargos</b> de arriba a la izquierda: te guían y pagan bien.</li>
+        <li><b>Duerme en la casa</b> (E en la puerta, desde las 20:00). Antes de medianoche amaneces descansado; si a las 2:00 sigues en pie, caes rendido y pierdes el capazo.</li>
+      </ol>
+      <h3 class="pgt">Controles</h3>
+      <ul class="ctl" id="keys">
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> moverte · ratón para mirar</li>
+        <li>Clic o <kbd>E</kbd> usar la herramienta (mantener con las eléctricas)</li>
+        <li>Rueda o <kbd>1</kbd>–<kbd>5</kbd> cambiar de herramienta · <kbd>Mayús</kbd> + rueda zoom</li>
+        <li><kbd>Espacio</kbd> saltar · <kbd>V</kbd> cámara · <kbd>T</kbd> tractor · <kbd>M</kbd> sonido · <kbd>Esc</kbd> pausa</li>
+      </ul>
+      <div class="pacts"><button class="resume" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Volver al trabajo</button></div>
+    </div></div></div>
+  </section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/base.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/economia.js"></script>
+<script src="js/mundo/escena.js"></script>
+<script src="js/mundo/cortijo.js"></script>
+<script src="js/mundo/olivos.js"></script>
+<script src="js/mundo/vallas.js"></script>
+<script src="js/mundo/bascula.js"></script>
+<script src="js/mundo/ambiente.js"></script>
+<script src="js/navegacion.js"></script>
+<script src="js/personajes.js"></script>
+<script src="js/maquinas.js"></script>
+<script src="js/mundo/ciclo.js"></script>
+<script src="js/recoleccion.js"></script>
+<script src="js/mantas.js"></script>
+<script src="js/controles.js"></script>
+<script src="js/herramientas.js"></script>
+<script src="js/acciones.js"></script>
+<script src="js/interfaz/pausa.js"></script>
+<script src="js/interfaz/copia.js"></script>
+<script src="js/interfaz/intro.js"></script>
+<script src="js/interfaz/tienda.js"></script>
+<script src="js/almazara.js"></script>
+<script src="js/sueno.js"></script>
+<script src="js/abuelo.js"></script>
+<script src="js/interfaz/encargos.js"></script>
+<script src="js/interfaz/minimapa.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

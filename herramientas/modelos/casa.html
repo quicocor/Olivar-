@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa de campo · modelo 3D</title>
+<style>
+/* VOICE: taller de maquetas; sobrio, la casa es la protagonista
+   IDEA: mesa de trabajo con la maqueta girando sobre su peana
+   PICTURE: el modelo 3D a pantalla completa
+   COLOUR and TYPE: fondo gris cálido de estudio, botones crema con borde terracota; Bree Serif + Nunito
+   LAYOUT: lienzo a toda pantalla, barra de vistas abajo, ficha técnica plegable arriba a la izquierda */
+:root{color-scheme:light dark;--bg:light-dark(#eceae5,#1c1b19);--ink:light-dark(#2b2620,#efe9df);--pan:light-dark(#fbf7ef,#2a2722);--acc:#b5532f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+#v{position:fixed;inset:0}
+.bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:calc(100% - 24px);padding:6px;border-radius:14px;background:color-mix(in srgb,var(--pan) 88%,transparent);box-shadow:0 6px 20px #0002}
+.bar button{font:600 14px Nunito,system-ui,sans-serif;color:var(--ink);background:transparent;border:1.5px solid transparent;border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
+.bar button:hover{border-color:#b5532f55}.bar button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.bar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+details{position:fixed;top:12px;left:12px;max-width:min(340px,calc(100% - 24px));background:var(--pan);border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002}
+summary{font:400 18px 'Bree Serif',Georgia,serif;cursor:pointer}
+details ul{margin:8px 0 0;padding-left:18px}details li{margin:2px 0}
+.hint{position:fixed;right:12px;top:12px;font-size:13px;opacity:.7;background:var(--pan);padding:6px 10px;border-radius:10px}
+@media(max-width:600px){.hint{display:none}.bar button{padding:0 9px;font-size:13px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Nunito:wght@400;600&display=swap">
+</head>
+<body>
+<div id="v" aria-label="Modelo 3D de la casa de campo"></div>
+<details open><summary>Casa de campo · componentes</summary>
+<ul id="lista"></ul></details>
+<div class="hint">Arrastra para girar · rueda para acercar</div>
+<div class="bar" role="toolbar" aria-label="Vistas">
+  <button data-v="iso" aria-pressed="true">Isométrica</button>
+  <button data-v="frente">Frente</button>
+  <button data-v="lado">Lado</button>
+  <button data-v="detras">Detrás</button>
+  <button data-v="cerca">Detalle</button>
+  <button id="gira" aria-pressed="false">Girar</button>
+  <button id="luz" aria-pressed="false">Atardecer</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* =====================================================================================================
+   Casa de campo de dos cuerpos, modelada por código (geometría real, por componentes).
+   Unidades: metros. Y hacia arriba. El suelo de la peana está en y = 0. Frente de la casa hacia +z.
+   Componentes: Terreno · Principal (dos plantas) · Ala (una planta, delante a la izquierda) ·
+   Trasera (cuerpo bajo) · Porche (dos pilares) · Tejados (teja curva individual) · Carpintería ·
+   Zócalo de piedra. Cada uno es un THREE.Group con nombre; las colisiones simplificadas van en COLISIONES.
+   ===================================================================================================== */
+const W=document.getElementById('v');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;W.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,.1,200);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,2.6,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.49;controls.minDistance=6;controls.maxDistance=60;
+const hemi=new THREE.HemisphereLight(0xfdf3e3,0x6b7a4a,.75);scene.add(hemi);
+const sol=new THREE.DirectionalLight(0xfff1dc,2.1);sol.position.set(14,22,12);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);
+Object.assign(sol.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:70});sol.shadow.bias=-.0004;sol.shadow.normalBias=.02;scene.add(sol);
+
+/* ---------- materiales reutilizables (colores en sRGB, convertidos a lineal) ---------- */
+const C=h=>new THREE.Color(h).convertSRGBToLinear();
+const M={
+  revoco:new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95}),
+  teja:new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.7,side:THREE.DoubleSide}),
+  madera:new THREE.MeshStandardMaterial({color:C(0x6e4128),flatShading:true,roughness:.9}),
+  maderaOsc:new THREE.MeshStandardMaterial({color:C(0x4e2e1c),flatShading:true,roughness:.9}),
+  postigo:new THREE.MeshStandardMaterial({color:C(0x8a3b2a),flatShading:true,roughness:.85}),
+  marco:new THREE.MeshStandardMaterial({color:C(0x7a4a30),flatShading:true,roughness:.85}),
+  vidrio:new THREE.MeshStandardMaterial({color:C(0x2a2a2e),roughness:.3,metalness:.1}),
+  piedra:new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}),
+  pilar:new THREE.MeshStandardMaterial({color:C(0xe9e6df),flatShading:true,roughness:.95}),
+  hierba:new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}),
+  losa:new THREE.MeshStandardMaterial({color:C(0xd9d3c6),flatShading:true,roughness:1}),
+  pavimento:new THREE.MeshStandardMaterial({color:C(0xeceae4),flatShading:true,roughness:1})};
+let semilla=11;const az=()=>(semilla=semilla*16807%2147483647)/2147483647;
+const sombra=m=>{m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return m};
+const caja=(w,h,d,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;return sombra(o)};
+const grupo=(n,p)=>{const g=new THREE.Group();g.name=n;(p||scene).add(g);return g};
+const COLISIONES=[];const col=(x0,x1,z0,z1,n)=>COLISIONES.push({n,x0,x1,z0,z1});
+
+/* ---------- revoco: muro con grosor, con las caras partidas en triángulos de tonos algo distintos ---------- */
+const TONOS=[0xe8d8c4,0xe2cfb8,0xddd0c0,0xe9dccb,0xd8c6b0,0xe4d6c6];
+function muro(w,h,d,x,y,z,parent,base=0xe5d5c1){
+  const g=new THREE.BoxGeometry(w,h,d,Math.max(1,Math.round(w/1.1)),Math.max(1,Math.round(h/1.1)),Math.max(1,Math.round(d/1.1))).toNonIndexed();
+  const p=g.attributes.position,c=new Float32Array(p.count*3),k=new THREE.Color();
+  for(let i=0;i<p.count;i+=3){k.set(C(TONOS[Math.floor(az()*TONOS.length)])).lerp(C(base),.35);for(let j=0;j<3;j++)c.set([k.r,k.g,k.b],(i+j)*3)}
+  const m=new THREE.Mesh(g,M.revoco);g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();m.position.set(x,y,z);parent.add(sombra(m));return m}
+
+/* ---------- tejas: teja curva individual, con hileras solapadas y algo de desorden de colocación a mano ---------- */
+const TEJA_G=(()=>{const g=new THREE.CylinderGeometry(.105,.13,.44,7,1,true,0,Math.PI);g.rotateZ(Math.PI/2);return g})();
+const TEJA_TONOS=[0xd8612a,0xc9561f,0xe06f35,0xcf5c26,0xbd5020,0xe27a3f];
+const tejas=[];  /* {m:Matrix4,c:Color} se instancian todas juntas al final */
+/* faldón: E = esquina del alero, U = a lo largo del alero, S = cuesta arriba (unitarios), largoU, largoS */
+function faldon(E,U,S,largoU,largoS,parent){
+  const N=new THREE.Vector3().crossVectors(S,U).normalize();if(N.y<0)N.negate();
+  const cols=Math.round(largoU/.25),filas=Math.ceil(largoS/.34),Mt=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+  /* tablero oscuro bajo las tejas (se ve entre ellas) */
+  const tg=new THREE.BoxGeometry(largoU,.08,largoS);const tb=new THREE.Mesh(tg,M.maderaOsc);
+  const bx=new THREE.Matrix4().makeBasis(U,N,S);tb.quaternion.setFromRotationMatrix(bx);
+  tb.position.copy(E).addScaledVector(U,largoU/2).addScaledVector(S,largoS/2).addScaledVector(N,-.02);parent.add(sombra(tb));
+  const base=new THREE.Matrix4().makeBasis(S.clone().negate(),N,U);
+  for(let j=0;j<filas;j++)for(let i=0;i<cols;i++){
+    const p=E.clone().addScaledVector(U,(i+.5)*(largoU/cols)+(j%2?.03:-.03)).addScaledVector(S,j*.34+.24).addScaledVector(N,.1+.012*(j%2));
+    e.set((az()-.5)*.08,(az()-.5)*.05,(az()-.5)*.07);q.setFromEuler(e);
+    const R=new THREE.Matrix4().makeRotationFromQuaternion(q);Mt.copy(base).multiply(R).setPosition(p);
+    tejas.push({m:Mt.clone(),c:C(TEJA_TONOS[Math.floor(az()*TEJA_TONOS.length)]).multiplyScalar(.92+az()*.12)})}
+  /* tabla de alero (madera) a lo largo del borde bajo */
+  const ta=new THREE.Mesh(new THREE.BoxGeometry(largoU+.1,.2,.08),M.madera);ta.quaternion.setFromRotationMatrix(bx);
+  ta.position.copy(E).addScaledVector(U,largoU/2).addScaledVector(N,-.02).addScaledVector(S,-.02);parent.add(sombra(ta))}
+/* cumbrera: tejas boca abajo a lo largo de la línea de cumbre, de A a B */
+function cumbrera(A,B,parent){const d=new THREE.Vector3().subVectors(B,A),L=Math.hypot(B.x-A.x,B.y-A.y,B.z-A.z);d.normalize();
+  const n=Math.ceil(L/.34),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),side=new THREE.Vector3().crossVectors(up,d).normalize();
+  const base=new THREE.Matrix4().makeBasis(d,up,side);
+  for(let i=0;i<n;i++){const p=A.clone().addScaledVector(d,(i+.5)*L/n).add(new THREE.Vector3(0,.13,0));const Mt=base.clone();Mt.scale(new THREE.Vector3(1,1.15,1.25)).setPosition(p);tejas.push({m:Mt,c:C(0xb44a1c)})}}
+/* tejado a dos aguas sobre un rectángulo [x0,x1]×[z0,z1] a la altura y; cumbre paralela a 'eje' */
+function dosAguas(x0,x1,z0,z1,y,sube,eje,vuelo,parent){
+  const V=(a,b,c)=>new THREE.Vector3(a,b,c);
+  if(eje==='x'){const zc=(z0+z1)/2,hw=(z1-z0)/2+vuelo,ang=Math.atan2(sube,hw-vuelo),largoS=hw/Math.cos(ang),yE=y-vuelo*Math.tan(ang);
+    const Ua=V(1,0,0),Sa=V(0,Math.sin(ang),-Math.cos(ang)),Sb=V(0,Math.sin(ang),Math.cos(ang));
+    faldon(V(x0-vuelo,yE,z1+vuelo),Ua,Sa,x1-x0+2*vuelo,largoS,parent);faldon(V(x1+vuelo,yE,z0-vuelo),Ua.clone().negate(),Sb,x1-x0+2*vuelo,largoS,parent);
+    cumbrera(V(x0-vuelo,y+sube,zc),V(x1+vuelo,y+sube,zc),parent);return {cumbre:y+sube}}
+  else{const xc=(x0+x1)/2,hw=(x1-x0)/2+vuelo,ang=Math.atan2(sube,hw-vuelo),largoS=hw/Math.cos(ang),yE=y-vuelo*Math.tan(ang);
+    const Ua=V(0,0,-1),Sa=V(-Math.cos(ang),Math.sin(ang),0),Sb=V(Math.cos(ang),Math.sin(ang),0);
+    faldon(V(x1+vuelo,yE,z1+vuelo),Ua,Sa,z1-z0+2*vuelo,largoS,parent);faldon(V(x0-vuelo,yE,z0-vuelo),Ua.clone().negate(),Sb,z1-z0+2*vuelo,largoS,parent);
+    cumbrera(V(xc,y+sube,z0-vuelo),V(xc,y+sube,z1+vuelo),parent);return {cumbre:y+sube}}}
+/* hastial: triángulo de muro bajo un tejado a dos aguas (cara en el plano x = cte, o z = cte) */
+function hastial(a0,a1,fija,y,sube,eje,grosor,parent){const sh=new THREE.Shape();sh.moveTo(a0,0);sh.lineTo(a1,0);sh.lineTo((a0+a1)/2,sube);sh.closePath();
+  const g=new THREE.ExtrudeGeometry(sh,{depth:grosor,bevelEnabled:false}).toNonIndexed();const p=g.attributes.position,c=new Float32Array(p.count*3),k=new THREE.Color();
+  for(let i=0;i<p.count;i+=3){k.set(C(TONOS[Math.floor(az()*TONOS.length)]));for(let j=0;j<3;j++)c.set([k.r,k.g,k.b],(i+j)*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));
+  const m=new THREE.Mesh(g,M.revoco);if(eje==='z'){m.position.set(0,y,fija)}else{m.rotation.y=-Math.PI/2;m.position.set(fija,y,0)}parent.add(sombra(m));return m}
+/* tejado de una sola agua apoyado en un muro: alero bajo en 'fuera' */
+function unaAgua(E,U,S,largoU,largoS,parent){faldon(E,U,S,largoU,largoS,parent)}
+
+/* ---------- carpintería ---------- */
+/* ventana en una cara: (x,y,z) centro, n = normal ('x+','x-','z+','z-'), con marco con fondo, dos postigos, alféizar y dintel */
+function ventana(x,y,z,n,w,h,parent,dintel=true){const g=new THREE.Group();g.position.set(x,y,z);
+  g.rotation.y={'z+':0,'z-':Math.PI,'x+':Math.PI/2,'x-':-Math.PI/2}[n];parent.add(g);
+  g.add(caja(w,h,.05,M.vidrio,0,0,.01));
+  [[w+.16,.09,0,h/2+.04],[w+.16,.09,0,-h/2-.04],[.09,h,-w/2-.04,0],[.09,h,w/2+.04,0]].forEach(([a,b,cx,cy])=>g.add(caja(a,b,.14,M.marco,cx,cy,.05)));
+  g.add(caja(.05,h,.1,M.marco,0,0,.05));
+  [-1,1].forEach(s=>{const p=new THREE.Group();p.position.set(s*(w/2+.06),0,.1);p.rotation.y=s*.28;g.add(p);
+    p.add(caja(w/2,h,.05,M.postigo,s*w/4,0,0));for(let k=0;k<3;k++)p.add(caja(w/2-.06,.04,.03,M.madera,s*w/4,-h/2+h*(k+.5)/3,.035))});
+  g.add(caja(w+.34,.08,.22,M.marco,0,-h/2-.12,.08));if(dintel)g.add(caja(w+.7,.16,.16,M.madera,0,h/2+.2,.06));return g}
+function puerta(x,y,z,n,w,h,parent){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y={'z+':0,'z-':Math.PI,'x+':Math.PI/2,'x-':-Math.PI/2}[n];parent.add(g);
+  g.add(caja(w,h,.06,M.postigo,0,h/2,.03));for(let k=0;k<4;k++)g.add(caja(.03,h-.1,.02,M.maderaOsc,-w/2+w*(k+1)/5,h/2,.065));
+  g.add(caja(w+.24,.14,.18,M.madera,0,h+.07,.06),caja(.1,h,.14,M.marco,-w/2-.05,h/2,.05),caja(.1,h,.14,M.marco,w/2+.05,h/2,.05));
+  g.add(caja(w+.5,.1,.5,M.losa,0,.05,.3));return g}
+/* zócalo de piedra: sillares irregulares a lo largo de una cara */
+function zocalo(x0,z0,x1,z1,h,parent){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L,nx=-dz,nz=dx;  /* normal hacia fuera */let t=0,fila=0;
+  const geo=new THREE.BoxGeometry(1,1,1);
+  for(let y=0;y<h-.05;y+=h/2,fila++){t=fila%2?-.3:0;while(t<L){const w=.45+az()*.35,hh=h/2-.03,a=Math.max(0,t),b=Math.min(L,t+w);
+    if(b-a>.12){const g=geo.clone().toNonIndexed(),p=g.attributes.position,c=new Float32Array(p.count*3),k=C([0x9a9690,0x8c8882,0xa7a29a,0x7f7b76][Math.floor(az()*4)]);
+      for(let i=0;i<p.count;i++)c.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(c,3));
+      const m=new THREE.Mesh(g,M.piedra);m.scale.set(b-a-.03,hh,.12+az()*.04);m.position.set(x0+dx*(a+b)/2+nx*.05,y+hh/2+.02,z0+dz*(a+b)/2+nz*.05);m.rotation.y=Math.atan2(-dz,dx)+(az()-.5)*.04;parent.add(sombra(m))}
+    t+=w}}}
+
+/* =====================================================================================================
+   TERRENO: peana irregular de hierba con una explanada de tierra clara y losas sueltas
+   ===================================================================================================== */
+const terreno=grupo('Terreno');
+{const S=11.5,g=new THREE.CylinderGeometry(1,1,1,40,1).toNonIndexed(),p=g.attributes.position;
+ /* bloque de tierra con borde quebrado: un cilindro deformado en planta casi cuadrada */
+ for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const a=Math.atan2(z,x),r=Math.hypot(x,z);
+   const sq=1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));const k=S*Math.min(sq,1.32)*(1+.04*Math.sin(a*7)+.03*Math.sin(a*13+1));
+   p.setXYZ(i,Math.cos(a)*r*k,y<0?-1.6:(y>0?0:-.8+.25*Math.sin(a*5)),Math.sin(a)*r*k)}
+ const c=new Float32Array(p.count*3);for(let i=0;i<p.count;i+=3){const yy=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,k=C(yy>-.05?0x5e8f2e:[0x4c7a26,0x426d20,0x557f2a][Math.floor(az()*3)]);for(let j=0;j<3;j++)c.set([k.r,k.g,k.b],(i+j)*3)}
+ g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();terreno.add(sombra(new THREE.Mesh(g,M.hierba)));
+ /* explanada: losa irregular clara alrededor de la casa */
+ const sh=new THREE.Shape();const pts=[[-8.6,-6.8],[-2,-7.6],[7.8,-7],[9.4,-1.5],[9,6.5],[3.5,9.6],[-5,9.2],[-9.3,4.2]];
+ sh.moveTo(...pts[0]);pts.slice(1).forEach(q=>sh.lineTo(...q));sh.closePath();
+ const eg=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelSize:.25,bevelThickness:.08,bevelSegments:1});eg.rotateX(Math.PI/2);
+ const ex=new THREE.Mesh(eg,M.pavimento);ex.position.y=.12;terreno.add(sombra(ex));
+ /* losas sueltas */
+ [[-7.4,6.8],[-6.6,7.9],[-7.8,3.8],[-3.6,8.5],[-1.6,8.9],[1.2,8.6],[6.4,6.2],[7.8,4.4],[8.2,-.5],[6.2,7.6],[-8.2,-5.4],[-6.6,-6.2],[4.4,8.3]].forEach(([x,z])=>{
+   terreno.add(caja(.9+az()*.5,.16,.55+az()*.3,M.losa,x,.2,z,(az()-.5)*.7))})}
+
+/* =====================================================================================================
+   CUERPO PRINCIPAL: dos plantas, tejado a dos aguas con la cumbre en x, hastiales a los lados
+   planta: x [-3, 3], z [-3.4, 1.4], alero a 5,6 m
+   ===================================================================================================== */
+const principal=grupo('Principal');
+const PX0=-3,PX1=3,PZ0=-3.4,PZ1=1.4,PH=5.6,G=.3;
+muro(PX1-PX0,PH,G,0,PH/2,PZ1-G/2,principal);muro(PX1-PX0,PH,G,0,PH/2,PZ0+G/2,principal);
+muro(G,PH,PZ1-PZ0,PX0+G/2,PH/2,(PZ0+PZ1)/2,principal);muro(G,PH,PZ1-PZ0,PX1-G/2,PH/2,(PZ0+PZ1)/2,principal);
+/* forjado visible: viga entre plantas en las fachadas */
+caja(PX1-PX0+.1,.14,.16,M.madera,0,2.95,PZ1+.06);
+const tejP=dosAguas(PX0,PX1,PZ0,PZ1,PH,2.2,'x',.45,principal);
+hastial(PZ1,PZ0,PX1,PH,2.2,'x',G,principal);hastial(PZ0,PZ1,PX0+G,PH,2.2,'x',G,principal);
+/* ventanas del cuerpo principal */
+ventana(PX1+.01,4.45,(PZ0+PZ1)/2,'x+',1.5,1.1,principal);
+{const g=new THREE.Group();g.position.set(PX1+.02,PH+.75,(PZ0+PZ1)/2);g.rotation.y=Math.PI/2;principal.add(g);   /* ventana de desván en arco */
+ const sh=new THREE.Shape();sh.moveTo(-.38,0);sh.lineTo(.38,0);sh.lineTo(.38,.45);sh.quadraticCurveTo(0,.95,-.38,.45);sh.closePath();
+ const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false}),M.postigo);g.add(sombra(m));
+ const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:false}),M.marco);fr.scale.set(1.25,1.15,1);fr.position.set(0,-.05,-.01);g.add(fr)}
+ventana(-1.4,4.15,PZ1+.01,'z+',1.1,1.05,principal);ventana(1.4,4.15,PZ1+.01,'z+',1.1,1.05,principal);
+ventana(-1.5,4.15,PZ0-.01,'z-',1.1,1.05,principal);ventana(1.5,4.15,PZ0-.01,'z-',1.1,1.05,principal);ventana(PX0-.01,4.15,-1,'x-',1.1,1.05,principal);
+col(PX0,PX1,PZ0,PZ1,'principal');
+
+/* =====================================================================================================
+   PORCHE: en el hastial derecho (x+), dos pilares, tejado de una agua y la puerta de la casa
+   ===================================================================================================== */
+const porche=grupo('Porche');
+{const x0=PX1,x1=PX1+2.4,z0=PZ0-.3,z1=PZ1+.2;
+ [[x1-.25,z0+.3],[x1-.25,z1-.3]].forEach(([x,z])=>{porche.add(caja(.42,2.7,.42,M.pilar,x,1.35,z),caja(.56,.18,.56,M.pilar,x,.09,z),caja(.56,.14,.56,M.pilar,x,2.65,z))});
+ porche.add(caja(.2,.24,z1-z0+.5,M.madera,x1-.25,2.84,(z0+z1)/2));
+ for(let k=0;k<5;k++)porche.add(caja(x1-x0+.2,.12,.12,M.madera,(x0+x1)/2+.05,2.98,z0+.1+k*(z1-z0-.2)/4));   /* vigas */
+ const ang=Math.atan2(.85,x1-x0),S=new THREE.Vector3(-Math.cos(ang),Math.sin(ang),0),U=new THREE.Vector3(0,0,-1);
+ unaAgua(new THREE.Vector3(x1+.5,2.88,z1+.35),U,S,z1-z0+.7,(x1-x0+.5)/Math.cos(ang),porche);
+ puerta(PX1+.02,0,-.55,'x+',1.15,2.35,porche);
+ porche.add(caja(x1-x0+.3,.12,z1-z0,M.losa,(x0+x1)/2,.06,(z0+z1)/2));
+ col(x1-.5,x1,z0+.05,z0+.55,'pilar');col(x1-.5,x1,z1-.55,z1-.05,'pilar')}
+
+/* =====================================================================================================
+   ALA: una planta delante a la izquierda, tejado a dos aguas con la cumbre en x que muere contra el
+   cuerpo principal; zócalo de piedra, cuatro ventanas con dintel de madera
+   planta: x [-5.4, 1.2], z [1.4, 5.8], alero a 3,0 m
+   ===================================================================================================== */
+const ala=grupo('Ala');
+{const x0=-5.4,x1=1.2,z0=PZ1,z1=5.8,h=3;
+ muro(x1-x0,h,G,(x0+x1)/2,h/2,z1-G/2,ala);muro(G,h,z1-z0,x0+G/2,h/2,(z0+z1)/2,ala);muro(G,h,z1-z0,x1-G/2,h/2,(z0+z1)/2,ala);
+ dosAguas(x0,x1,z0,z1,h,1.5,'x',.45,ala);hastial(z0,z1,x0+G,h,1.5,'x',G,ala);hastial(z1,z0,x1,h,1.5,'x',G,ala);
+ [-4.2,-1.9].forEach(x=>ventana(x,1.65,z1+.01,'z+',.9,1.15,ala));ventana(x0-.01,1.65,3.6,'x-',.9,1.15,ala);ventana(x1+.01,1.65,3.6,'x+',.9,1.15,ala);
+ zocalo(x0,z1+.02,x1,z1+.02,.62,ala);zocalo(x0-.02,z0,x0-.02,z1,.62,ala);
+ [[x0,z1],[x1,z1]].forEach(([x,z])=>ala.add(caja(.22,h,.22,M.madera,x,h/2,z)));   /* esquinas de madera */
+ col(x0,x1,z0,z1,'ala')}
+
+/* =====================================================================================================
+   CUERPO TRASERO: bajo, a la izquierda del principal, tejado de una agua hacia fuera
+   planta: x [-6.2, -3], z [-3, 1.4], alero bajo a 2,6 m
+   ===================================================================================================== */
+const trasera=grupo('Trasera');
+{const x0=-6.2,x1=PX0,z0=-3,z1=PZ1,hb=2.6,ha=3.6;
+ muro(G,hb,z1-z0,x0+G/2,hb/2,(z0+z1)/2,trasera);
+ [z0,z1].forEach(z=>{const sh=new THREE.Shape();sh.moveTo(x0,0);sh.lineTo(x1,0);sh.lineTo(x1,ha);sh.lineTo(x0,hb);sh.closePath();
+   const g=new THREE.ExtrudeGeometry(sh,{depth:G,bevelEnabled:false}).toNonIndexed(),p=g.attributes.position,c=new Float32Array(p.count*3),k=new THREE.Color();
+   for(let i=0;i<p.count;i+=3){k.set(C(TONOS[Math.floor(az()*TONOS.length)]));for(let j=0;j<3;j++)c.set([k.r,k.g,k.b],(i+j)*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));
+   const m=new THREE.Mesh(g,M.revoco);m.position.z=z-(z===z0?0:G);trasera.add(sombra(m))});
+ const ang=Math.atan2(ha-hb,x1-x0),S=new THREE.Vector3(Math.cos(ang),Math.sin(ang),0),U=new THREE.Vector3(0,0,1);
+ unaAgua(new THREE.Vector3(x0-.45,hb-.45*Math.tan(ang),z0-.4),U,S,z1-z0+.8,(x1-x0+.45)/Math.cos(ang),trasera);
+ ventana(x0-.01,1.5,-.8,'x-',.8,.9,trasera);zocalo(x0-.02,z0,x0-.02,z1,.55,trasera);
+ col(x0,x1,z0,z1,'trasera')}
+
+/* ---------- todas las tejas en una sola malla instanciada ---------- */
+{const im=new THREE.InstancedMesh(TEJA_G,M.teja,tejas.length);tejas.forEach((t,i)=>{im.setMatrixAt(i,t.m);im.setColorAt(i,t.c)});
+ im.castShadow=im.receiveShadow=true;im.name='Tejas';scene.add(im)}
+
+/* ---------- ficha ---------- */
+const comp=[['Terreno','peana de hierba, explanada y losas'],['Principal','dos plantas, hastiales, desván en arco'],['Porche','dos pilares, tejado de una agua, puerta'],
+  ['Ala','una planta, zócalo de piedra, cuatro ventanas'],['Trasera','cuerpo bajo de una agua'],['Tejas',tejas.length+' tejas curvas, una a una']];
+document.getElementById('lista').innerHTML=comp.map(([a,b])=>`<li><b>${a}</b>: ${b}</li>`).join('')+`<li><b>Colisiones</b>: ${COLISIONES.length} cajas simples</li>`;
+
+/* ---------- vistas, luz y bucle ---------- */
+const VISTAS={iso:[16,13,16],frente:[2,4,21],lado:[22,5,-1],detras:[-14,11,-16],cerca:[9,3.4,6.5]};
+let destino=null,gira=false;
+function vista(n){destino=new THREE.Vector3(...VISTAS[n]);document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===n))}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>vista(b.dataset.v)));
+document.getElementById('gira').addEventListener('click',e=>{gira=!gira;e.currentTarget.setAttribute('aria-pressed',gira)});
+let tarde=false;document.getElementById('luz').addEventListener('click',e=>{tarde=!tarde;e.currentTarget.setAttribute('aria-pressed',tarde);
+  sol.color.set(tarde?0xffb46a:0xfff1dc);sol.intensity=tarde?1.7:2.1;sol.position.set(tarde?-18:14,tarde?8:22,tarde?10:12);hemi.intensity=tarde?.55:.75;hemi.color.set(tarde?0xffd6b0:0xfdf3e3)});
+camera.position.set(...VISTAS.iso);
+const ro=new ResizeObserver(()=>{const w=W.clientWidth,h=W.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()});ro.observe(W);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop(()=>{if(destino){camera.position.lerp(destino,reduce?1:.08);if(camera.position.distanceTo(destino)<.05)destino=null}
+  controls.autoRotate=gira&&!reduce;controls.autoRotateSpeed=1.2;controls.update();renderer.render(scene,camera)});
+}
+</script>
+</body>
+</html>

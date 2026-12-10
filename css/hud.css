@@ -1,0 +1,75 @@
+/* Olivar: la campaña · HUD: cartera, capazo, encargos, zona, minimapa, barra de herramientas
+   Paleta: ocre de tierra, verde olivo, morado de aceituna, teja y oro de aceite. */
+.hud{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:min(360px,calc(100% - 220px));pointer-events:none;z-index:2}
+.money{background:#1a1f10c9;color:#f5f2df;border-radius:14px;padding:7px 14px 9px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 14px #0003;transform-origin:left center}
+.money .ml{display:block;font:700 12px var(--f-txt);opacity:.75}.money b{display:block;font:30px/1.1 var(--f-tit);color:#f3c64a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.money .mr{display:block;font-size:13px;opacity:.9;white-space:nowrap}.money.bump{animation:bump .35s}@keyframes bump{40%{transform:scale(1.06)}}
+.buff{background:#1a1f10c9;color:#f5f2df;border-radius:12px;padding:6px 12px;border-left:4px solid #8fbf5a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.buff[data-t=cansado]{border-left-color:#c9774a}.buff b{display:block;font:16px/1.2 var(--f-tit)}.buff span{font-size:12px;opacity:.85}
+.sueno{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 25%,#05070f 85%);transition:opacity .5s}
+.duerme{position:absolute;inset:0;z-index:12;display:grid;place-items:center;background:#05070f;color:#f5edd5;text-align:center;animation:fundir .8s}
+.duerme>div{max-width:460px;padding:24px}.duerme svg{width:46px;height:46px;fill:#eee8d0;margin-bottom:6px}
+.duerme h2{font:700 44px/1.05 var(--f-mano);margin:0 0 10px;color:#f3c64a}.duerme p{font:16px/1.5 var(--f-txt);margin:0 0 14px}.duerme span{font:15px var(--f-tit);opacity:.8}
+.duerme.out{opacity:0;transition:opacity .7s}@keyframes fundir{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.duerme{animation:none}}
+.clock{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#1a1f10c9;color:#f5f2df;border-radius:99px;padding:5px 16px 5px 6px;z-index:2;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 14px #0003;transition:background 1s}
+.clock svg{width:34px;height:34px;flex:none}.clock b{display:block;font:19px/1 var(--f-tit);font-variant-numeric:tabular-nums}#cD{font:700 12px var(--f-txt);opacity:.85;white-space:nowrap}
+.clock[data-f=noche]{background:#0f1430d6}.clock[data-f=atardecer]{background:#4a2a1ad0}.clock[data-f=amanecer]{background:#3a3150d0}
+@media(max-width:860px),(pointer:coarse){.clock{left:auto;right:12px;transform:none;top:240px;padding:4px 12px 4px 5px}.clock svg{width:28px;height:28px}.clock b{font-size:16px}}
+@media(max-width:600px){.clock{top:200px}}
+.zonetag{position:absolute;left:50%;top:66px;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:0 1px 4px #000b;pointer-events:none;z-index:2;white-space:nowrap}
+.zonetag b{display:block;font:22px/1.1 var(--f-tit)}.zonetag span{font:700 13px var(--f-txt);opacity:.92}
+.zonetag.new{animation:ztag 1.6s}@keyframes ztag{0%{opacity:0;transform:translate(-50%,-8px)}20%{opacity:1;transform:translate(-50%,0) scale(1.12)}40%{transform:translate(-50%,0) scale(1)}}
+.capbox{position:absolute;left:12px;bottom:14px;width:250px;background:#1a1f10c9;color:#f5f2df;border-radius:14px;padding:9px 12px 10px;z-index:2;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 14px #0003}
+.cbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cbh span{font:700 13px var(--f-txt);opacity:.8}.cbh b{font:21px/1.1 var(--f-tit);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cbar{height:12px;border-radius:9px;background:#ffffff26;overflow:hidden;margin:6px 0 4px}.cbar i{display:block;height:100%;width:0;background:#e2ab25;transition:width .2s,background .3s}
+#sQ{font-size:12px;opacity:.9}
+.capbox.full{box-shadow:0 0 0 2px #e2ab25,0 0 22px #e2ab2599;animation:full 1s infinite alternate}@keyframes full{to{box-shadow:0 0 0 2px #e2ab25,0 0 6px #e2ab2544}}
+.tobas{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tobas i{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:24px solid #e2ab25;filter:drop-shadow(0 2px 3px #0009)}
+.tobas span{background:#000c;color:#fff;font:700 13px var(--f-txt);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pbtn{position:absolute;top:12px;right:162px;width:44px;height:44px;border-radius:12px;border:0;background:#1a1f10c9;color:#f5f2df;cursor:pointer;z-index:3;display:grid;place-items:center;box-shadow:0 4px 14px #0003}
+.pbtn svg{width:20px;height:20px;fill:currentColor}
+@media(max-width:860px),(pointer:coarse){.capbox{left:auto;right:12px;bottom:auto;top:162px;width:170px;padding:7px 10px}.cbh b{font-size:16px}.hud{max-width:calc(100% - 200px)}}
+@media(max-width:600px){.zonetag{display:none}.money b{font-size:22px}.pbtn{right:132px}.capbox{top:132px;width:150px}}
+.quest{max-width:340px;background:#f6f1e2ee;color:#22261a;border-radius:12px;padding:8px 12px 10px;box-shadow:0 4px 14px #0003;border-left:5px solid #e2ab25}
+.quest .qwho{display:block;font:700 12px var(--f-txt);color:#6b5a2a}.quest b{display:block;font:16px/1.3 var(--f-tit);margin:2px 0 6px}
+.qbar{height:7px;border-radius:9px;background:#00000018;overflow:hidden}.qbar i{display:block;height:100%;width:0;background:#4f5e2a;transition:width .3s}
+.quest .qp{display:block;font-size:12px;color:#5b6250;margin-top:3px}
+.quest.done{border-left-color:#4f5e2a;animation:qdone .6s}@keyframes qdone{40%{transform:scale(1.04)}}
+@media(max-width:520px){.quest{max-width:none}.quest b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.quest.done{animation:none}}
+.chip{background:#1a1f10a6;color:#f5f2df;border-radius:12px;padding:6px 12px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.chip b{display:block;font:18px/1.2 var(--f-tit);white-space:nowrap}.chip span{font-size:12px;opacity:.85}
+@media(max-width:520px){.hud{max-width:calc(100% - 140px)}.chip{padding:4px 9px}.chip b{font-size:15px}#mini{width:110px!important;height:110px!important}}
+.cap{width:120px;height:7px;border-radius:9px;background:#ffffff30;overflow:hidden;margin-top:3px}.cap i{display:block;height:100%;width:0;background:var(--btn);transition:width .2s}
+#mini{z-index:2;position:absolute;right:12px;top:12px;width:140px;height:140px;border-radius:12px;box-shadow:0 4px 14px #0004;pointer-events:none}
+.bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:16px;background:#1a1f10a6;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:3}
+.bar button{position:relative;width:54px;height:54px;border-radius:12px;border:2px solid transparent;background:#ffffff22;color:#f5f2df;cursor:pointer;display:grid;place-items:center;padding:0}
+.bar button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar button.on{border-color:var(--btn);background:#e2ab2540;color:#fff}
+.bar button i{position:absolute;left:4px;top:1px;font:700 11px var(--f-txt);font-style:normal;opacity:.8}
+.bar .tname{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-8px);background:#000b;color:#fff;padding:3px 10px;border-radius:99px;font:700 13px var(--f-txt);white-space:nowrap;pointer-events:none}
+@media(max-width:600px){.bar button{width:44px;height:44px}.bar button svg{width:22px;height:22px}.bar{bottom:auto;top:64px}}
+.prompt{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);background:#000b;color:#fff;padding:8px 16px;border-radius:99px;font-weight:700;font-size:15px;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+
+/* bocadillo del abuelo, sobre su cabeza */
+.boca{position:absolute;z-index:3;transform:translate(-50%,calc(-100% - 14px));max-width:min(300px,70vw);width:max-content;background:#fbf4e2;color:#2b1d0e;border-radius:14px;padding:8px 14px 10px;font:500 16px/1.32 var(--f-txt);box-shadow:0 4px 14px #0004;pointer-events:none}
+.boca::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fbf4e2}
+.boca b{display:block;font:700 19px/1 var(--f-mano);color:#8a5a1e;margin-bottom:2px}
+.boca.va{animation:bocaIn .28s ease-out}
+@keyframes bocaIn{from{opacity:0;transform:translate(-50%,calc(-100% - 4px)) scale(.92)}to{opacity:1}}
+.view.cine:not(.escena) .boca{opacity:0}
+.view.escena .boca{font-size:18px;max-width:min(380px,80vw)}
+@media (prefers-reduced-motion:reduce){.boca.va{animation:none}}
+/* aviso sobre el abuelo: tiene un encargo para ti o quiere que se lo cuentes */
+.abuaviso{position:absolute;z-index:2;transform:translate(-50%,-100%);width:30px;height:30px;border-radius:50% 50% 50% 4px;rotate:-45deg;background:#e2ab25;box-shadow:0 2px 8px #0005;pointer-events:none}
+.abuaviso i{position:absolute;inset:7px;border-radius:50%;background:#4b5a24;rotate:45deg;box-shadow:inset -2px -2px 0 #0003}
+/* fin de campaña: fundido a negro con el título */
+.fincamp{position:absolute;inset:0;z-index:11;display:grid;place-items:center;background:#0b0703;color:#f3e6c8;text-align:center;opacity:0;transition:opacity 1.8s ease}
+.fincamp.on{opacity:1}
+.fincamp .fck{display:block;font:700 13px/1 var(--f-txt);letter-spacing:.16em;text-transform:uppercase;color:#e8b93f;opacity:0;transition:opacity 1s 1.6s}
+.fincamp h2{font:800 clamp(34px,5vw,60px)/1.05 var(--f-tit);margin:14px 0 10px;opacity:0;transition:opacity 1.2s 2s}
+.fincamp p{font:500 17px/1.4 var(--f-txt);color:#cdbd98;margin:0 0 26px;opacity:0;transition:opacity 1s 2.6s}
+.fincamp .btn{opacity:0;transition:opacity 1s 3s}
+.fincamp.on .fck,.fincamp.on h2,.fincamp.on p,.fincamp.on .btn{opacity:1}
